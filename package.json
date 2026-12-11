@@ -1,0 +1,26 @@
+{
+  "name": "@codeaustral-oss/brazil-crop-margin-calc",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Brazilian crop profitability and breakeven sacas/ha calculator in R$/ha for Soja, Milho Safrinha, Cafe Arabica, Algodao, and Cana.",
+  "main": "calc.mjs",
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "agribusiness",
+    "brazil",
+    "soja",
+    "milho",
+    "cafe",
+    "agro",
+    "crop-margin",
+    "sacas"
+  ],
+  "license": "MIT",
+  "homepage": "https://codeaustral-oss.github.io/brazil-crop-margin-calc/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codeaustral-oss/brazil-crop-margin-calc.git"
+  }
+}

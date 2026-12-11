@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Margem Agrícola Brasil (R$/ha & Ponto de Equilíbrio)</title>
+  <meta name="description" content="Free Brazilian crop profitability and breakeven sacas/ha calculator in R$/ha for Soja, Milho Safrinha, Café Arábica, Algodão, and Cana-de-Açúcar with price sensitivity matrix." />
+  <link rel="canonical" href="https://codeaustral-oss.github.io/brazil-crop-margin-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de Margem Agrícola Brasil (R$/ha & Ponto de Equilíbrio)" />
+  <meta property="og:description" content="Free Brazilian crop profitability and breakeven sacas/ha calculator in R$/ha for Soja, Milho Safrinha, Café Arábica, Algodão, and Cana-de-Açúcar with price sensitivity matrix." />
+  <meta property="og:url" content="https://codeaustral-oss.github.io/brazil-crop-margin-calc/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Calculadora de Margem Agrícola Brasil (R$/ha & Ponto de Equilíbrio)" />
+  <meta name="twitter:description" content="Free Brazilian crop profitability and breakeven sacas/ha calculator in R$/ha for Soja, Milho Safrinha, Café Arábica, Algodão, and Cana-de-Açúcar with price sensitivity matrix." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Calculadora de Margem Agrícola Brasil (R$/ha & Ponto de Equilíbrio)", "description": "Free Brazilian crop profitability and breakeven sacas/ha calculator in R$/ha for Soja, Milho Safrinha, Café Arábica, Algodão, and Cana-de-Açúcar with price sensitivity matrix.", "url": "https://codeaustral-oss.github.io/brazil-crop-margin-calc/", "codeRepository": "https://github.com/codeaustral-oss/brazil-crop-margin-calc", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CodeAustral", "url": "https://codeaustral.com/", "sameAs": ["https://agrofounder.com/", "https://github.com/codeaustral-oss"]}}</script>
+  <style>
+    :root { --bg:#f6f8f4; --surface:#ffffff; --ink:#16231a; --muted:#4b5d50; --line:#d8e1d5; --leaf:#2f6f3e; --leaf-bg:#e8f4ea; --gold:#b45309; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; --sans:system-ui,-apple-system,Segoe UI,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.55 var(--sans); background:var(--bg); color:var(--ink); }
+    main { max-width:1080px; margin:0 auto; padding:32px 20px 72px; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; border-bottom:2px solid var(--leaf); padding-bottom:16px; margin-bottom:22px; }
+    h1 { font-size:clamp(25px,4vw,36px); letter-spacing:-0.03em; margin:0 0 6px; }
+    .sub { color:var(--muted); margin:0; max-width:68ch; }
+    .lang { border:1px solid var(--leaf); background:var(--surface); color:var(--leaf); padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700; }
+    .presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .preset { background:var(--surface); border:1px solid var(--line); border-radius:99px; padding:6px 13px; cursor:pointer; font-weight:700; font-size:13px; }
+    .preset.active { background:var(--leaf); color:#fff; border-color:var(--leaf); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    input { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:14px var(--mono); }
+    .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .kpi { padding:13px; border-radius:10px; border:1px solid var(--line); background:var(--bg); }
+    .kpi.hi { background:var(--leaf-bg); border-color:#b7dec0; color:var(--leaf); }
+    .kpi .v { font:800 22px/1.1 var(--mono); margin-top:4px; }
+    table { width:100%; border-collapse:collapse; font:13px var(--mono); }
+    th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; }
+    th:first-child, td:first-child { text-align:left; }
+    button.act { margin-top:12px; background:var(--gold); color:#fff; border:0; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:var(--leaf); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="t-title">Calculadora de Margem Agrícola (R$/ha)</h1>
+      <p class="sub" id="t-sub">Simule receita bruta, custo operacional total, margem líquida por hectare, ponto de equilíbrio em sacas/ha e sensibilidade de preço para safras brasileiras.</p>
+    </div>
+    <button class="lang" id="langBtn" type="button">EN / PT-BR</button>
+  </header>
+
+  <div class="presets" id="presets"></div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="fields">
+        <div><label for="areaHa">Área Plantada (ha)</label><input type="number" id="areaHa" value="500" /></div>
+        <div><label for="yieldPerHa">Produtividade (<span id="u1">sc 60kg</span>/ha)</label><input type="number" id="yieldPerHa" value="62" /></div>
+        <div><label for="pricePerUnit">Preço (R$ / <span id="u2">sc 60kg</span>)</label><input type="number" id="pricePerUnit" value="122" /></div>
+        <div><label for="seeds">Sementes / Mudas (R$/ha)</label><input type="number" id="seeds" value="560" /></div>
+        <div><label for="fertilizer">Fertilizantes (R$/ha)</label><input type="number" id="fertilizer" value="1480" /></div>
+        <div><label for="cropProtection">Defensivos (R$/ha)</label><input type="number" id="cropProtection" value="1320" /></div>
+        <div><label for="opsDiesel">Operações + Diesel (R$/ha)</label><input type="number" id="opsDiesel" value="780" /></div>
+        <div><label for="leaseFreight">Arrendamento + Frete (R$/ha)</label><input type="number" id="leaseFreight" value="1150" /></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="kpis">
+        <div class="kpi"><div>Receita / Custo (R$/ha)</div><div class="v" id="k-rc">R$ 0</div><div id="k-cost" style="font-size:12px"></div></div>
+        <div class="kpi hi"><div>Margem Líquida / ha</div><div class="v" id="k-m">R$ 0</div><div id="k-mp" style="font-size:12px"></div></div>
+        <div class="kpi"><div>Ponto de Equilíbrio</div><div class="v" id="k-be">0</div><div id="k-cu" style="font-size:12px"></div></div>
+        <div class="kpi hi"><div>Resultado Total Fazenda</div><div class="v" id="k-tot">R$ 0</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Cenário Preço</th><th>Preço (R$)</th><th>Margem / ha</th></tr></thead>
+        <tbody id="sensBody"></tbody>
+      </table>
+      <button class="act" id="dlCsv" type="button">Baixar Planilha CSV</button>
+    </section>
+  </div>
+
+  <footer>
+    <span>MIT Open Source · <a href="https://github.com/codeaustral-oss/brazil-crop-margin-calc">GitHub Repo</a></span>
+    <span>Análises e dados do agronegócio brasileiro em <a href="https://agrofounder.com/">AgroFounder</a> · Por <a href="https://codeaustral.com/">CodeAustral</a></span>
+  </footer>
+</main>
+<script type="module">
+import { CROP_PRESETS, calculateCropMargin } from "./calc.mjs";
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => "R$ " + Number(n).toLocaleString("pt-BR");
+let lang = "pt", curKey = "soja", lastRes = null;
+const ids = ["areaHa","yieldPerHa","pricePerUnit","seeds","fertilizer","cropProtection","opsDiesel","leaseFreight"];
+function drawPresets() {
+  $("presets").innerHTML = Object.entries(CROP_PRESETS).map(([k, p]) =>
+    `<button class="preset ${k===curKey?'active':''}" data-k="${k}" type="button">${lang==='pt'?p.labelPt:p.labelEn}</button>`
+  ).join("");
+}
+function render() {
+  const unit = CROP_PRESETS[curKey].unit;
+  $("u1").textContent = unit; $("u2").textContent = unit;
+  const input = Object.fromEntries(ids.map(id => [id, Number($(id).value) || 0]));
+  lastRes = calculateCropMargin(input);
+  $("k-rc").textContent = fmt(lastRes.grossRevenuePerHa);
+  $("k-cost").textContent = `Custo: ${fmt(lastRes.totalCostPerHa)} / ha`;
+  $("k-m").textContent = fmt(lastRes.netMarginPerHa);
+  $("k-mp").textContent = `Margem: ${lastRes.marginPct}%`;
+  $("k-be").textContent = `${lastRes.breakevenYield ?? '-'} ${unit}/ha`;
+  $("k-cu").textContent = `Custo unitário: R$ ${lastRes.costPerUnit ?? '-'}`;
+  $("k-tot").textContent = fmt(lastRes.totalFarmProfit);
+  $("sensBody").innerHTML = lastRes.sensitivity.map(s => `<tr><td>${s.deltaPct>0?'+':''}${s.deltaPct}%</td><td>R$ ${s.price.toFixed(2)}</td><td>${fmt(s.marginPerHa)}</td></tr>`).join("");
+}
+$("presets").addEventListener("click", (e) => {
+  const b = e.target.closest(".preset"); if (!b) return;
+  curKey = b.dataset.k; drawPresets();
+  for (const [k, v] of Object.entries(CROP_PRESETS[curKey])) if ($(k)) $(k).value = v;
+  render();
+});
+for (const id of ids) $(id).addEventListener("input", render);
+$("langBtn").addEventListener("click", () => {
+  lang = lang === "pt" ? "en" : "pt";
+  $("t-title").textContent = lang === "pt" ? "Calculadora de Margem Agrícola (R$/ha)" : "Brazil Crop Margin Calculator (R$/ha)";
+  $("t-sub").textContent = lang === "pt"
+    ? "Simule receita bruta, custo operacional total, margem líquida por hectare, ponto de equilíbrio em sacas/ha e sensibilidade de preço para safras brasileiras."
+    : "Model gross revenue, operating cost, net margin per hectare, breakeven yield (sacas/ha), and price sensitivity for Brazilian crops.";
+  drawPresets();
+});
+$("dlCsv").addEventListener("click", () => {
+  const csv = [["metric","value"], ["grossRevenuePerHa",lastRes.grossRevenuePerHa],["totalCostPerHa",lastRes.totalCostPerHa],["netMarginPerHa",lastRes.netMarginPerHa],["breakevenYield",lastRes.breakevenYield],["totalFarmProfit",lastRes.totalFarmProfit]].map(r=>r.join(",")).join("
+");
+  Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], {type:"text/csv"})), download: "margem-agricola-brasil.csv" }).click();
+});
+drawPresets(); render();
+</script>
+</body>
+</html>
